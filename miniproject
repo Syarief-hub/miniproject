@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - SIM Kos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/lucide-react@0.292.0/dist/lucide-react.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        .sidebar-link {
+            transition: all 0.2s ease-in-out;
+        }
+        .sidebar-link:hover, .sidebar-link.active {
+            background-color: #3b82f6; /* bg-blue-600 */
+            color: white;
+        }
+        .table-responsive {
+            display: block;
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+
+    <!-- Halaman Login -->
+    <div id="login-page" class="flex items-center justify-center min-h-screen bg-gray-50">
+        <div class="w-full max-w-md p-8 space-y-8 bg-white rounded-xl shadow-lg">
+            <div class="text-center">
+                 <svg xmlns="http://www.w3.org/2000/svg" class="w-20 h-20 mx-auto text-blue-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                <h1 class="mt-4 text-3xl font-bold text-gray-900">SIM Kos-Kosan</h1>
+                <p class="mt-2 text-sm text-gray-600">Silakan masuk ke akun admin Anda</p>
+            </div>
+            <form id="login-form" class="mt-8 space-y-6">
+                <div class="rounded-md shadow-sm -space-y-px">
+                    <div>
+                        <input id="username" name="username" type="text" required class="appearance-none rounded-none relative block w-full px-3 py-3 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-t-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm" placeholder="Username" value="admin">
+                    </div>
+                    <div>
+                        <input id="password" name="password" type="password" required class="appearance-none rounded-none relative block w-full px-3 py-3 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-b-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm" placeholder="Password" value="password">
+                    </div>
+                </div>
+                <div class="text-sm text-right">
+                    <a href="#" class="font-medium text-blue-600 hover:text-blue-500">Lupa Password?</a>
+                </div>
+                <div>
+                    <button type="submit" class="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                        Masuk sebagai Admin
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Layout Utama Aplikasi (Dashboard, dll) -->
+    <div id="app-layout" class="hidden">
+        <div class="flex h-screen bg-gray-200">
+            <!-- Sidebar -->
+            <aside id="sidebar" class="w-64 bg-gray-800 text-white flex-shrink-0 flex-col fixed inset-y-0 left-0 z-30 transform -translate-x-full md:relative md:translate-x-0 transition-transform duration-200 ease-in-out">
+                <div class="px-6 py-4">
+                    <a href="#" class="flex items-center space-x-2">
+                         <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-blue-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                        <span class="text-xl font-semibold">SIM Kos</span>
+                    </a>
+                </div>
+                <nav class="flex-1 px-4 py-4 space-y-2">
+                    <a href="#dashboard" class="sidebar-link active flex items-center px-4 py-2.5 rounded-lg">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                        Dashboard
+                    </a>
+                    <a href="#kamar" class="sidebar-link flex items-center px-4 py-2.5 rounded-lg">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                        Data Kamar
+                    </a>
+                    <a href="#penghuni" class="sidebar-link flex items-center px-4 py-2.5 rounded-lg">
+                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                        Data Penghuni
+                    </a>
+                    <a href="#pembayaran" class="sidebar-link flex items-center px-4 py-2.5 rounded-lg">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
+                        Pembayaran
+                    </a>
+                    <a href="#laporan" class="sidebar-link flex items-center px-4 py-2.5 rounded-lg">
+                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20v-6M6 20v-4M18 20v-8"/></svg>
+                        Laporan
+                    </a>
+                </nav>
+            </aside>
+            
+            <div id="sidebar-overlay" class="fixed inset-0 bg-black opacity-50 z-20 hidden md:hidden"></div>
+
+            <!-- Konten Utama -->
+            <div class="flex-1 flex flex-col overflow-hidden">
+                <header class="flex justify-between items-center p-4 bg-white border-b">
+                    <div class="flex items-center">
+                        <button id="menu-button" class="text-gray-500 focus:outline-none md:hidden">
+                            <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                            </svg>
+                        </button>
+                        <h1 id="page-title" class="text-2xl font-semibold text-gray-800 ml-4">Dashboard</h1>
+                    </div>
+                    <div class="flex items-center">
+                        <span class="text-sm mr-2 font-medium">Admin Kos</span>
+                        <img class="h-8 w-8 rounded-full object-cover" src="https://placehold.co/100x100/E2E8F0/4A5568?text=A" alt="Admin Avatar">
+                    </div>
+                </header>
+
+                <main class="flex-1 overflow-x-hidden overflow-y-auto bg-gray-100 p-6">
+                    <div class="container mx-auto">
+                        <!-- Konten Page dinamis di sini -->
+                        <div id="dashboard" class="page-content">
+                            <!-- Cards -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                                <div class="bg-white p-6 rounded-lg shadow-md flex items-center">
+                                    <div class="bg-blue-100 p-3 rounded-full">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m-1 4h1m5-11h1m-1 4h1m-1 4h1" /></svg>
+                                    </div>
+                                    <div class="ml-4">
+                                        <p class="text-gray-500">Total Kamar</p>
+                                        <p class="text-2xl font-bold text-gray-800">20</p>
+                                    </div>
+                                </div>
+                                 <div class="bg-white p-6 rounded-lg shadow-md flex items-center">
+                                    <div class="bg-green-100 p-3 rounded-full">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z" /></svg>
+                                    </div>
+                                    <div class="ml-4">
+                                        <p class="text-gray-500">Kamar Terisi</p>
+                                        <p class="text-2xl font-bold text-gray-800">18</p>
+                                    </div>
+                                </div>
+                                <div class="bg-white p-6 rounded-lg shadow-md flex items-center">
+                                    <div class="bg-yellow-100 p-3 rounded-full">
+                                         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-yellow-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2l-7 7-7-7M5 10V3a1 1 0 011-1h12a1 1 0 011 1v7m-7 4h4" /></svg>
+                                    </div>
+                                    <div class="ml-4">
+                                        <p class="text-gray-500">Kamar Kosong</p>
+                                        <p class="text-2xl font-bold text-gray-800">2</p>
+                                    </div>
+                                </div>
+                                <div class="bg-white p-6 rounded-lg shadow-md flex items-center">
+                                    <div class="bg-indigo-100 p-3 rounded-full">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-indigo-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
+                                    </div>
+                                    <div class="ml-4">
+                                        <p class="text-gray-500">Total Penghuni</p>
+                                        <p class="text-2xl font-bold text-gray-800">18</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Chart -->
+                            <div class="mt-8 bg-white p-6 rounded-lg shadow-md">
+                                <h3 class="text-xl font-semibold text-gray-700">Tren Pembayaran Bulan Ini</h3>
+                                <canvas id="paymentChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div id="kamar" class="page-content hidden">
+                            <div class="bg-white p-6 rounded-lg shadow-md">
+                                <div class="flex flex-col sm:flex-row justify-between items-center mb-4">
+                                    <h2 class="text-2xl font-semibold mb-2 sm:mb-0">Data Kamar</h2>
+                                    <div class="flex items-center space-x-2">
+                                        <select class="form-select appearance-none block w-full px-3 py-1.5 text-base font-normal text-gray-700 bg-white bg-clip-padding bg-no-repeat border border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none">
+                                            <option>Filter Status</option>
+                                            <option>Kosong</option>
+                                            <option>Terisi</option>
+                                            <option>Perbaikan</option>
+                                        </select>
+                                        <button class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 flex items-center">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" /></svg>
+                                            Tambah Kamar
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="table-responsive">
+                                    <table class="w-full text-sm text-left text-gray-500">
+                                        <thead class="text-xs text-gray-700 uppercase bg-gray-50">
+                                            <tr>
+                                                <th scope="col" class="px-6 py-3">No. Kamar</th>
+                                                <th scope="col" class="px-6 py-3">Harga Sewa</th>
+                                                <th scope="col" class="px-6 py-3">Status</th>
+                                                <th scope="col" class="px-6 py-3">Aksi</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr class="bg-white border-b">
+                                                <td class="px-6 py-4 font-medium text-gray-900">101</td>
+                                                <td class="px-6 py-4">Rp 1.500.000</td>
+                                                <td class="px-6 py-4"><span class="px-2 py-1 text-xs font-semibold text-green-800 bg-green-200 rounded-full">Terisi</span></td>
+                                                <td class="px-6 py-4 space-x-2 flex items-center">
+                                                    <button class="text-blue-500 hover:text-blue-700">Edit</button>
+                                                    <button class="text-red-500 hover:text-red-700">Hapus</button>
+                                                </td>
+                                            </tr>
+                                            <tr class="bg-white border-b">
+                                                <td class="px-6 py-4 font-medium text-gray-900">102</td>
+                                                <td class="px-6 py-4">Rp 1.500.000</td>
+                                                <td class="px-6 py-4"><span class="px-2 py-1 text-xs font-semibold text-blue-800 bg-blue-200 rounded-full">Kosong</span></td>
+                                                <td class="px-6 py-4 space-x-2 flex items-center">
+                                                    <button class="text-blue-500 hover:text-blue-700">Edit</button>
+                                                    <button class="text-red-500 hover:text-red-700">Hapus</button>
+                                                </td>
+                                            </tr>
+                                            <tr class="bg-white border-b">
+                                                <td class="px-6 py-4 font-medium text-gray-900">203</td>
+                                                <td class="px-6 py-4">Rp 2.000.000</td>
+                                                <td class="px-6 py-4"><span class="px-2 py-1 text-xs font-semibold text-yellow-800 bg-yellow-200 rounded-full">Perbaikan</span></td>
+                                                <td class="px-6 py-4 space-x-2 flex items-center">
+                                                    <button class="text-blue-500 hover:text-blue-700">Edit</button>
+                                                    <button class="text-red-500 hover:text-red-700">Hapus</button>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="penghuni" class="page-content hidden">
+                           <div class="bg-white p-6 rounded-lg shadow-md">
+                                <div class="flex flex-col sm:flex-row justify-between items-center mb-4">
+                                    <h2 class="text-2xl font-semibold mb-2 sm:mb-0">Data Penghuni</h2>
+                                    <div class="flex items-center space-x-2 w-full sm:w-auto">
+                                         <input type="text" placeholder="Cari nama atau kamar..." class="form-input block w-full px-3 py-1.5 border border-solid border-gray-300 rounded focus:border-blue-600 focus:outline-none">
+                                        <button class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 flex items-center whitespace-nowrap">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" /></svg>
+                                            Tambah Penghuni
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="table-responsive">
+                                    <table class="w-full text-sm text-left text-gray-500">
+                                        <thead class="text-xs text-gray-700 uppercase bg-gray-50">
+                                            <tr>
+                                                <th scope="col" class="px-6 py-3">Nama</th>
+                                                <th scope="col" class="px-6 py-3">Nomor HP</th>
+                                                <th scope="col" class="px-6 py-3">Nomor Kamar</th>
+                                                <th scope="col" class="px-6 py-3">Lama Sewa</th>
+                                                <th scope="col" class="px-6 py-3">Aksi</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr class="bg-white border-b">
+                                                <td class="px-6 py-4 font-medium text-gray-900">Budi Santoso</td>
+                                                <td class="px-6 py-4">081234567890</td>
+                                                <td class="px-6 py-4">101</td>
+                                                <td class="px-6 py-4">6 Bulan</td>
+                                                <td class="px-6 py-4 space-x-2">
+                                                    <button class="text-blue-500 hover:text-blue-700">Edit</button>
+                                                    <button class="text-red-500 hover:text-red-700">Hapus</button>
+                                                </td>
+                                            </tr>
+                                            <tr class="bg-white border-b">
+                                                <td class="px-6 py-4 font-medium text-gray-900">Citra Lestari</td>
+                                                <td class="px-6 py-4">087654321098</td>
+                                                <td class="px-6 py-4">201</td>
+                                                <td class="px-6 py-4">1 Tahun</td>
+                                                <td class="px-6 py-4 space-x-2">
+                                                    <button class="text-blue-500 hover:text-blue-700">Edit</button>
+                                                    <button class="text-red-500 hover:text-red-700">Hapus</button>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="pembayaran" class="page-content hidden">
+                             <div class="bg-white p-6 rounded-lg shadow-md">
+                                <div class="flex flex-col sm:flex-row justify-between items-center mb-4">
+                                    <h2 class="text-2xl font-semibold mb-2 sm:mb-0">Data Pembayaran</h2>
+                                    <div class="flex items-center space-x-2">
+                                        <select class="form-select appearance-none block w-full px-3 py-1.5 text-base font-normal text-gray-700 bg-white bg-clip-padding bg-no-repeat border border-solid border-gray-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-white focus:border-blue-600 focus:outline-none">
+                                            <option>Filter Status</option>
+                                            <option>Lunas</option>
+                                            <option>Belum Bayar</option>
+                                            <option>Menunggu Verifikasi</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="table-responsive">
+                                    <table class="w-full text-sm text-left text-gray-500">
+                                        <thead class="text-xs text-gray-700 uppercase bg-gray-50">
+                                            <tr>
+                                                <th scope="col" class="px-6 py-3">Nama Penghuni</th>
+                                                <th scope="col" class="px-6 py-3">Bulan</th>
+                                                <th scope="col" class="px-6 py-3">Nominal</th>
+                                                <th scope="col" class="px-6 py-3">Status</th>
+                                                <th scope="col" class="px-6 py-3">Bukti</th>
+                                                <th scope="col" class="px-6 py-3">Aksi</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr class="bg-white border-b">
+                                                <td class="px-6 py-4 font-medium text-gray-900">Budi Santoso</td>
+                                                <td class="px-6 py-4">Oktober 2025</td>
+                                                <td class="px-6 py-4">Rp 1.500.000</td>
+                                                <td class="px-6 py-4"><span class="px-2 py-1 text-xs font-semibold text-green-800 bg-green-200 rounded-full">Lunas</span></td>
+                                                <td class="px-6 py-4"><a href="#" class="text-blue-500 underline">Lihat</a></td>
+                                                <td class="px-6 py-4">-</td>
+                                            </tr>
+                                            <tr class="bg-white border-b">
+                                                <td class="px-6 py-4 font-medium text-gray-900">Citra Lestari</td>
+                                                <td class="px-6 py-4">Oktober 2025</td>
+                                                <td class="px-6 py-4">Rp 2.000.000</td>
+                                                <td class="px-6 py-4"><span class="px-2 py-1 text-xs font-semibold text-orange-800 bg-orange-200 rounded-full">Menunggu Verifikasi</span></td>
+                                                <td class="px-6 py-4"><a href="#" class="text-blue-500 underline">Lihat</a></td>
+                                                <td class="px-6 py-4 space-x-1">
+                                                    <button class="text-white text-xs bg-green-500 hover:bg-green-600 px-2 py-1 rounded">Verifikasi</button>
+                                                    <button class="text-white text-xs bg-red-500 hover:bg-red-600 px-2 py-1 rounded">Tolak</button>
+                                                </td>
+                                            </tr>
+                                            <tr class="bg-white border-b">
+                                                <td class="px-6 py-4 font-medium text-gray-900">Doni Setiawan</td>
+                                                <td class="px-6 py-4">Oktober 2025</td>
+                                                <td class="px-6 py-4">Rp 1.800.000</td>
+                                                <td class="px-6 py-4"><span class="px-2 py-1 text-xs font-semibold text-red-800 bg-red-200 rounded-full">Belum Bayar</span></td>
+                                                <td class="px-6 py-4">-</td>
+                                                <td class="px-6 py-4"><button class="text-blue-500 text-xs">Kirim Pengingat</button></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="laporan" class="page-content hidden">
+                           <div class="bg-white p-6 rounded-lg shadow-md">
+                                <div class="flex flex-col sm:flex-row justify-between items-center mb-6">
+                                    <h2 class="text-2xl font-semibold mb-2 sm:mb-0">Laporan Keuangan</h2>
+                                    <button class="bg-gray-700 text-white px-4 py-2 rounded-lg hover:bg-gray-800 flex items-center">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
+                                        Cetak/Export
+                                    </button>
+                                </div>
+                                
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8 text-center">
+                                    <div class="bg-gray-50 p-4 rounded-lg">
+                                        <p class="text-sm text-gray-500">Pemasukan Bulan Ini</p>
+                                        <p class="text-xl font-bold text-green-600">Rp 25.500.000</p>
+                                    </div>
+                                    <div class="bg-gray-50 p-4 rounded-lg">
+                                        <p class="text-sm text-gray-500">Total Tunggakan</p>
+                                        <p class="text-xl font-bold text-red-600">Rp 1.800.000</p>
+                                    </div>
+                                    <div class="bg-gray-50 p-4 rounded-lg">
+                                        <p class="text-sm text-gray-500">Okupansi Kamar</p>
+                                        <p class="text-xl font-bold text-blue-600">90%</p>
+                                    </div>
+                                </div>
+
+                                <h3 class="text-xl font-semibold text-gray-700 mb-4">Grafik Pemasukan per Bulan (6 Bulan Terakhir)</h3>
+                                <div class="h-64">
+                                     <canvas id="incomeChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // === State and Variables ===
+            const loginPage = document.getElementById('login-page');
+            const appLayout = document.getElementById('app-layout');
+            const loginForm = document.getElementById('login-form');
+            const sidebarLinks = document.querySelectorAll('.sidebar-link');
+            const pageContents = document.querySelectorAll('.page-content');
+            const pageTitle = document.getElementById('page-title');
+            
+            // Mobile sidebar elements
+            const menuButton = document.getElementById('menu-button');
+            const sidebar = document.getElementById('sidebar');
+            const sidebarOverlay = document.getElementById('sidebar-overlay');
+            
+            let paymentChartInstance = null;
+            let incomeChartInstance = null;
+
+            // === Functions ===
+
+            // Function to handle page navigation
+            function navigateTo(hash) {
+                if (!hash) hash = '#dashboard';
+
+                pageContents.forEach(page => {
+                    page.classList.add('hidden');
+                });
+                sidebarLinks.forEach(link => {
+                    link.classList.remove('active');
+                });
+
+                const targetPage = document.querySelector(hash);
+                const targetLink = document.querySelector(`.sidebar-link[href="${hash}"]`);
+
+                if (targetPage) {
+                    targetPage.classList.remove('hidden');
+                    pageTitle.textContent = targetLink.textContent.trim();
+                }
+
+                if (targetLink) {
+                    targetLink.classList.add('active');
+                }
+                
+                // Lazy load charts
+                if (hash === '#dashboard' && !paymentChartInstance) {
+                    createPaymentChart();
+                } else if (hash === '#laporan' && !incomeChartInstance) {
+                    createIncomeChart();
+                }
+            }
+
+            // Function to handle login
+            function handleLogin(event) {
+                event.preventDefault();
+                loginPage.classList.add('hidden');
+                appLayout.classList.remove('hidden');
+                navigateTo(window.location.hash);
+            }
+
+            // Function to toggle mobile sidebar
+            function toggleSidebar() {
+                sidebar.classList.toggle('-translate-x-full');
+                sidebarOverlay.classList.toggle('hidden');
+            }
+            
+            // Chart Creation Functions
+            function createPaymentChart() {
+                const ctx = document.getElementById('paymentChart').getContext('2d');
+                paymentChartInstance = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Minggu 1', 'Minggu 2', 'Minggu 3', 'Minggu 4'],
+                        datasets: [{
+                            label: 'Pembayaran Diterima (Rp)',
+                            data: [6500000, 7200000, 5800000, 8100000],
+                            borderColor: 'rgb(59, 130, 246)',
+                            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                            fill: true,
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+            }
+
+            function createIncomeChart() {
+                const ctx = document.getElementById('incomeChart').getContext('2d');
+                 incomeChartInstance = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober'],
+                        datasets: [{
+                            label: 'Total Pemasukan (Juta Rp)',
+                            data: [24.5, 25, 26, 25.5, 27, 25.5],
+                            backgroundColor: [
+                                'rgba(54, 162, 235, 0.6)',
+                                'rgba(75, 192, 192, 0.6)',
+                                'rgba(255, 206, 86, 0.6)',
+                                'rgba(153, 102, 255, 0.6)',
+                                'rgba(255, 159, 64, 0.6)',
+                                'rgba(59, 130, 246, 0.6)'
+                            ],
+                            borderColor: [
+                                'rgba(54, 162, 235, 1)',
+                                'rgba(75, 192, 192, 1)',
+                                'rgba(255, 206, 86, 1)',
+                                'rgba(153, 102, 255, 1)',
+                                'rgba(255, 159, 64, 1)',
+                                'rgba(59, 130, 246, 1)'
+                            ],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        }
+                    }
+                });
+            }
+
+
+            // === Event Listeners ===
+            loginForm.addEventListener('submit', handleLogin);
+
+            sidebarLinks.forEach(link => {
+                link.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const hash = this.getAttribute('href');
+                    navigateTo(hash);
+                    window.location.hash = hash;
+                    // Close sidebar on navigation in mobile
+                    if (window.innerWidth < 768) {
+                        toggleSidebar();
+                    }
+                });
+            });
+
+            window.addEventListener('hashchange', () => navigateTo(window.location.hash));
+            
+            // Mobile menu listeners
+            menuButton.addEventListener('click', toggleSidebar);
+            sidebarOverlay.addEventListener('click', toggleSidebar);
+        });
+    </script>
+</body>
+</html>
